@@ -1,0 +1,89 @@
+<!-- ... existing code ... -->
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(2, 132, 199, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+<!-- ... existing code ... -->
+<body class="min-h-screen text-ink-800 antialiased flex flex-col">
+
+  <!-- 頂部狀態與燈號切換列 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-cream-200 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+<!-- ... existing code ... -->
+  <!-- 主要內容區：乾淨獨立 App 畫面（置中適配手機與電腦） -->
+  <main class="flex-1 w-full max-w-lg mx-auto flex flex-col justify-start">
+
+    <!-- App 主容器：無外框純淨版 -->
+    <div id="phone-shell" class="w-full min-h-screen bg-amber-50/60 relative flex flex-col transition-colors duration-500">
+
+        <!-- App 頂部標題列 -->
+        <div class="px-5 pt-4 pb-2.5 flex items-center justify-between shrink-0">
+<!-- ... existing code ... -->
+        <!-- 內部可捲動視圖區（4 頁：打卡頁 ＋ AI 建議頁 ＋ 三餐推薦 ＋ 體重趨勢頁） -->
+        <div id="phone-viewport" class="w-full flex-1 px-5 pb-24 space-y-4">
+<!-- ... existing code ... -->
+        <!-- 底部導覽列（4 個按鈕：目標與打卡、AI 建議、三餐推薦、體重趨勢） -->
+        <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white/95 backdrop-blur-md border-t border-cream-200 px-2 py-2.5 flex items-center justify-around z-20">
+<!-- ... existing code ... -->
+        </nav>
+    </div>
+  </main>
+
+  <!-- Toast 提示訊息框 -->
+<!-- ... existing code ... -->
+    // ==================== 5. 渲染手機畫面 ====================
+    function renderAllUI() {
+      const profile = db.users_profile;
+      const bmiInfo = calculateBMIInfo(profile.height, profile.weight);
+      const latestLog = db.daily_state_logs[db.daily_state_logs.length - 1];
+      const latestAdvice = db.ai_advice_logs[db.ai_advice_logs.length - 1];
+
+      // 更新目標與基本資料顯示
+      document.getElementById('display-goal-title').textContent = profile.target_goal;
+      document.getElementById('display-basic-info').textContent = `${profile.gender} ｜ ${profile.age} 歲 ｜ ${profile.height} cm ｜ ${profile.weight} kg`;
+      document.getElementById('display-bmi-info').textContent = `BMI：${bmiInfo.bmi}（${bmiInfo.status}）`;
+      document.getElementById('display-occupation').textContent = profile.occupation;
+      document.getElementById('display-meal-style').textContent = profile.meal_style;
+
+      document.getElementById('input-gender').value = profile.gender;
+      document.getElementById('input-age').value = profile.age;
+      document.getElementById('input-height').value = profile.height;
+      populateWeightOptions(profile.weight);
+      document.getElementById('input-weight').value = Number(profile.weight).toFixed(1);
+      document.getElementById('input-occupation').value = profile.occupation;
+      document.getElementById('input-meal-style').value = profile.meal_style;
+      document.getElementById('input-goal-title').value = profile.target_goal;
+
+      // 更新 AI 建議分頁內容
+      if (latestAdvice && latestLog) {
+        document.getElementById('ai-log-badge').textContent = latestLog.log_id;
+        const allTags = [latestLog.sleep, ...latestLog.habits, ...latestLog.moods];
+        document.getElementById('ai-trigger-tags').innerHTML = allTags
+          .map(tag => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold">${tag}</span>`)
+          .join('');
+        document.getElementById('ai-state-comparison').textContent = latestAdvice.comparison;
+        document.getElementById('ai-diet-heading').textContent = latestAdvice.diet_heading || '🥗 專屬飲食建議';
+        document.getElementById('ai-advice-diet').textContent = latestAdvice.diet_advice;
+        document.getElementById('ai-exercise-heading').textContent = latestAdvice.exercise_heading || '🏃 專屬運動建議';
+        document.getElementById('ai-advice-exercise').textContent = latestAdvice.exercise_advice;
+        document.getElementById('ai-advice-sleep').textContent = latestAdvice.sleep_advice;
+      }
+
+      // 更新每週小總結與鼓勵標語
+      const weeklyInfo = generateWeeklySummary(profile, db.daily_state_logs);
+      document.getElementById('weekly-weight-badge').textContent = weeklyInfo.weightBadgeText;
+      document.getElementById('weekly-summary-compare').textContent = weeklyInfo.compareText;
+      document.getElementById('weekly-encouragement-banner').textContent = weeklyInfo.encouragement;
+
+      // 同步更新體重趨勢圖表與每日三餐推薦
+      renderWeightTrendChart();
+      renderDailyMealPlan();
+    }
+
+    // ==================== 6. 工具與初始化函式 ====================
+<!-- ... existing code ... -->
